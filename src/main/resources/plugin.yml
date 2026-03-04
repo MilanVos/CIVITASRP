@@ -1,0 +1,4 @@
+name: CIVITAS RP
+version: '1.0'
+main: nl.phoenixdev.cIVITASRP.CIVITASRP
+api-version: '1.21'
