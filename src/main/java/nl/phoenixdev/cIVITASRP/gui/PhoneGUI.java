@@ -1,6 +1,7 @@
 package nl.phoenixdev.cIVITASRP.gui;
 
 import nl.phoenixdev.cIVITASRP.CIVITASRP;
+import nl.phoenixdev.cIVITASRP.enums.Role;
 import nl.phoenixdev.cIVITASRP.models.RPPlayer;
 import nl.phoenixdev.cIVITASRP.util.MessageUtil;
 import org.bukkit.Bukkit;
@@ -11,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
 
 public class PhoneGUI implements InventoryHolder {
 
@@ -108,11 +110,11 @@ public class PhoneGUI implements InventoryHolder {
                 String locMsg = ChatColor.YELLOW + "📍 " + player.getName() + " deelt zijn locatie: "
                         + ChatColor.WHITE + world + " [" + x + ", " + y + ", " + z + "]";
                 for (Player online : Bukkit.getOnlinePlayers()) {
-                    nl.phoenixdev.cIVITASRP.models.RPPlayer rpOnline = plugin.getPlayerManager().getPlayer(online.getUniqueId());
+                    RPPlayer rpOnline = plugin.getPlayerManager().getPlayer(online.getUniqueId());
                     if (rpOnline == null) continue;
-                    if (rpOnline.getRole() == nl.phoenixdev.cIVITASRP.enums.Role.POLITIE
-                            || rpOnline.getRole() == nl.phoenixdev.cIVITASRP.enums.Role.AMBULANCE
-                            || rpOnline.getRole() == nl.phoenixdev.cIVITASRP.enums.Role.GEMEENTE) {
+                    if (rpOnline.getRole() == Role.POLITIE
+                            || rpOnline.getRole() == Role.AMBULANCE
+                            || rpOnline.getRole() == Role.GEMEENTE) {
                         online.sendMessage(locMsg);
                     }
                 }

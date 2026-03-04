@@ -8,36 +8,25 @@
 ## 📸 Screenshots
 
 ### 🎮 Scoreboard
-> *Voeg hier een screenshot toe van het scoreboard in-game*  
-<!-- ![Scoreboard](docs/screenshots/scoreboard.png) -->
+![Scoreboard](docs/screenshots/scoreboard.png)
 
 ### 📋 Rol kiezen (`/rol`)
-> *Voeg hier een screenshot toe van het rol-selectiemenu*  
-<!-- ![Rol Menu](docs/screenshots/rol_menu.png) -->
+![Rol Menu](docs/screenshots/rol_menu.png)
 
 ### 👮 Politie Menu (`/politie`)
-> *Voeg hier een screenshot toe van het politie GUI-menu*  
-<!-- ![Politie Menu](docs/screenshots/politie_menu.png) -->
+![Politie Menu](docs/screenshots/politie_menu.png)
 
 ### 🚑 EMS Menu (`/ems`)
-> *Voeg hier een screenshot toe van het EMS GUI-menu*  
-<!-- ![EMS Menu](docs/screenshots/ems_menu.png) -->
+![EMS Menu](docs/screenshots/ems_menu.png)
 
 ### 📱 Telefoon (`/telefoon item`)
-> *Voeg hier een screenshot toe van de telefoon GUI*  
-<!-- ![Telefoon](docs/screenshots/telefoon.png) -->
+![Telefoon](docs/screenshots/telefoon.png)
 
 ### 🪪 ID-kaart
-> *Voeg hier een screenshot toe van de ID-kaart GUI*  
-<!-- ![ID Kaart](docs/screenshots/id_kaart.png) -->
+![ID Kaart](docs/screenshots/id_kaart.png)
 
 ### 💬 Chat systeem
-> *Voeg hier een screenshot toe van de aangepaste chat*  
-<!-- ![Chat](docs/screenshots/chat.png) -->
-
-### ⚰️ Down systeem (EMS vereist)
-> *Voeg hier een screenshot toe van een neergevallen speler*  
-<!-- ![Down Systeem](docs/screenshots/down.png) -->
+![Chat](docs/screenshots/chat.png)
 
 ---
 
@@ -85,13 +74,6 @@ Standaardrol voor alle spelers. Kan noodmeldingen sturen, ID-kaart en telefoon g
 - Events starten en configureren
 
 ---
-
-## 📦 Installatie
-
-1. Download de laatste versie van de plugin (`.jar`)
-2. Plaats het bestand in de `/plugins` map van je server
-3. Start of herstart de server
-4. Wijs permissions toe via je permissions-plugin (bijv. LuckPerms)
 
 ### Vereisten
 - **Server:** Paper 1.21.4+
@@ -160,20 +142,12 @@ Standaardrol voor alle spelers. Kan noodmeldingen sturen, ID-kaart en telefoon g
 Wanneer een speler sterft:
 1. Drops worden gewist, geen ervaringsverlies
 2. Speler verschijnt op de doedplek in **Adventure Mode** (zichtbaar lichaam)
-3. Speler kan **niet bewegen** en krijgt een actionbar-melding
+3. Speler kan **niet bewegen** en krijgt een actionbar melding
 4. Politie, EMS en Gemeente ontvangen een **noodmelding**
 5. Een EMS-medewerker moet **naast het lichaam staan** (≤5 blokken) en de **medkit** gebruiken om te reanimeren
 6. Na reanimatie: speler keert terug naar Survival Mode met vol leven
 
----
 
-## 💬 Chat Formaat
-
-```
-[👮 Politie] SpelerNaam » Hallo daar!
-[🧍 Burger] SpelerNaam » Ik heb hulp nodig
-[DOWN] [🧍 Burger] SpelerNaam » Help me...
-```
 
 Kleuren per rol:
 - 🧍 **Burger** → Grijs
@@ -183,7 +157,7 @@ Kleuren per rol:
 
 Status-emoji's:
 - 🙂 Normaal → geen prefix
-- 😐 Verdacht → emoji-prefix in chat
+- 😐 Verdacht → emoji prefix in chat
 - 😡 Gezocht → naam wordt **rood**
 
 ---
@@ -204,4 +178,4 @@ SQLite database met 3 tabellen:
 
 ---
 
-*Typ `/help` in-game voor een overzicht van alle commando's.*
+*Typ `/help` in game voor een overzicht van alle commando's.*

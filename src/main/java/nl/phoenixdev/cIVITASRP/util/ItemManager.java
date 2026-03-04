@@ -19,6 +19,7 @@ public class ItemManager {
     public static final String POLITIEBADGE = "politiebadge";
     public static final String HANDBOEIEN   = "handboeien";
     public static final String MEDKIT       = "medkit";
+    public static final String MEGAFOON     = "megafoon";
 
     private static final int SLOT_PHONE   = 8;
     private static final int SLOT_ID      = 7;
@@ -99,10 +100,10 @@ public class ItemManager {
         meta.setDisplayName(ChatColor.GRAY + "" + ChatColor.BOLD + "⛓ Handboeien");
         meta.setLore(List.of(
                 ChatColor.DARK_GRAY + "────────────────",
-                ChatColor.GRAY + "Zet een speler vast of",
-                ChatColor.GRAY + "laat iemand vrij.",
+                ChatColor.GRAY + "Sla een speler om hem",
+                ChatColor.GRAY + "vast te zetten of vrij te laten.",
                 ChatColor.DARK_GRAY + "────────────────",
-                ChatColor.YELLOW + "▶ Klik om speler te selecteren"
+                ChatColor.YELLOW + "▶ Linker muisknop op speler"
         ));
         meta.getPersistentDataContainer().set(itemKey, PersistentDataType.STRING, HANDBOEIEN);
         item.setItemMeta(meta);
@@ -125,6 +126,22 @@ public class ItemManager {
         return item;
     }
 
+    public ItemStack createMegafoon() {
+        ItemStack item = new ItemStack(Material.BELL);
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(ChatColor.GOLD + "" + ChatColor.BOLD + "📢 Megafoon");
+        meta.setLore(List.of(
+                ChatColor.DARK_GRAY + "────────────────",
+                ChatColor.GRAY + "Stuur een aankondiging",
+                ChatColor.GRAY + "naar alle spelers op de server.",
+                ChatColor.DARK_GRAY + "────────────────",
+                ChatColor.YELLOW + "▶ Klik om te gebruiken"
+        ));
+        meta.getPersistentDataContainer().set(itemKey, PersistentDataType.STRING, MEGAFOON);
+        item.setItemMeta(meta);
+        return item;
+    }
+
     public void giveUniversalItems(Player player) {
         player.getInventory().setItem(SLOT_PHONE, createTelefoon());
         player.getInventory().setItem(SLOT_ID, createIdKaart(player));
@@ -141,6 +158,9 @@ public class ItemManager {
             }
             case AMBULANCE -> {
                 player.getInventory().setItem(SLOT_ROLE_1, createMedkit());
+            }
+            case GEMEENTE -> {
+                player.getInventory().setItem(SLOT_ROLE_1, createMegafoon());
             }
             default -> {}
         }

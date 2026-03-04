@@ -2,7 +2,7 @@ package nl.phoenixdev.cIVITASRP.commands;
 
 import nl.phoenixdev.cIVITASRP.CIVITASRP;
 import nl.phoenixdev.cIVITASRP.enums.Role;
-import nl.phoenixdev.cIVITASRP.gui.CivitasGUI;
+import nl.phoenixdev.cIVITASRP.gui.GemeenteGUI;
 import nl.phoenixdev.cIVITASRP.models.RPPlayer;
 import nl.phoenixdev.cIVITASRP.util.MessageUtil;
 import org.bukkit.command.Command;
@@ -32,7 +32,7 @@ public class GemeenteCommand implements CommandExecutor {
             }
         }
 
-        CivitasGUI.open(player);
+        GemeenteGUI.open(player);
         return true;
     }
 }

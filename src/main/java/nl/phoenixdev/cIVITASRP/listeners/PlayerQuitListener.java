@@ -19,6 +19,8 @@ public class PlayerQuitListener implements Listener {
         plugin.getFrozenPlayers().remove(player.getUniqueId());
         plugin.getBroadcastMode().remove(player.getUniqueId());
         plugin.getAnnounceMode().remove(player.getUniqueId());
+        plugin.getDownedPlayers().remove(player.getUniqueId());
+        plugin.getDeathLocations().remove(player.getUniqueId());
         plugin.getPlayerManager().unloadPlayer(player.getUniqueId());
     }
 }

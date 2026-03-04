@@ -46,4 +46,9 @@ public class FineManager {
     public List<Fine> getAllFines(UUID playerUuid) {
         return plugin.getDatabaseManager().getAllFines(playerUuid);
     }
+
+    public void clearFines(UUID playerUuid) {
+        plugin.getDatabaseManager().clearFines(playerUuid);
+        plugin.getPlayerManager().setStatus(playerUuid, PlayerStatus.NORMAAL);
+    }
 }

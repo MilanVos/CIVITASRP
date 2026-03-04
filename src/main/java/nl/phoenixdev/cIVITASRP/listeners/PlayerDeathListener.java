@@ -13,7 +13,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 
 public class PlayerDeathListener implements Listener {
@@ -60,11 +64,49 @@ public class PlayerDeathListener implements Listener {
             if (deathLoc != null) {
                 player.teleport(deathLoc);
             }
-            player.setGameMode(GameMode.SPECTATOR);
+            player.setGameMode(GameMode.ADVENTURE);
             player.setHealth(20.0);
             player.setFoodLevel(20);
+
+            var rp = plugin.getPlayerManager().getPlayer(player.getUniqueId());
+            plugin.getItemManager().giveUniversalItems(player);
+            if (rp != null) plugin.getItemManager().giveRoleItems(player, rp.getRole());
+
             player.playSound(player.getLocation(), Sound.AMBIENT_CAVE, 0.5f, 0.5f);
             MessageUtil.sendActionBar(player, "&c⚰ DOWN &8| &7Wacht op EMS om je te reanimeren...");
         });
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onInteract(PlayerInteractEvent event) {
+        if (plugin.getDownedPlayers().contains(event.getPlayer().getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onBlockBreak(BlockBreakEvent event) {
+        if (plugin.getDownedPlayers().contains(event.getPlayer().getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onDropItem(PlayerDropItemEvent event) {
+        if (plugin.getDownedPlayers().contains(event.getPlayer().getUniqueId())) {
+            event.setCancelled(true);
+            return;
+        }
+        if (plugin.getItemManager().getItemType(event.getItemDrop().getItemStack()) != null) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onAttack(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Player attacker
+                && plugin.getDownedPlayers().contains(attacker.getUniqueId())) {
+            event.setCancelled(true);
+        }
     }
 }

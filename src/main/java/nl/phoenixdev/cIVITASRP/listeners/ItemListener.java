@@ -4,7 +4,6 @@ import nl.phoenixdev.cIVITASRP.CIVITASRP;
 import nl.phoenixdev.cIVITASRP.enums.Role;
 import nl.phoenixdev.cIVITASRP.gui.IdKaartGUI;
 import nl.phoenixdev.cIVITASRP.gui.PhoneGUI;
-import nl.phoenixdev.cIVITASRP.gui.PlayerSelectGUI;
 import nl.phoenixdev.cIVITASRP.models.RPPlayer;
 import nl.phoenixdev.cIVITASRP.util.ItemManager;
 import nl.phoenixdev.cIVITASRP.util.MessageUtil;
@@ -15,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -41,17 +41,10 @@ public class ItemListener implements Listener {
         event.setCancelled(true);
 
         switch (type) {
-            case ItemManager.TELEFOON -> PhoneGUI.open(player);
-            case ItemManager.ID_KAART -> IdKaartGUI.open(player);
+            case ItemManager.TELEFOON     -> PhoneGUI.open(player);
+            case ItemManager.ID_KAART     -> IdKaartGUI.open(player);
             case ItemManager.POLITIEBADGE -> showBadge(player);
-            case ItemManager.HANDBOEIEN -> {
-                RPPlayer rp = plugin.getPlayerManager().getPlayer(player.getUniqueId());
-                if (rp == null || rp.getRole() != Role.POLITIE) {
-                    MessageUtil.sendError(player, "Je bent geen politieagent!");
-                    return;
-                }
-                PlayerSelectGUI.open(player, nl.phoenixdev.cIVITASRP.gui.GUIAction.FREEZE_PLAYER);
-            }
+            case ItemManager.MEGAFOON     -> useMegafoon(player);
         }
     }
 
@@ -69,10 +62,35 @@ public class ItemListener implements Listener {
 
         event.setCancelled(true);
 
-        switch (type) {
-            case ItemManager.MEDKIT -> useMedkit(player, target);
-            case ItemManager.HANDBOEIEN -> toggleFreeze(player, target);
+        if (ItemManager.MEDKIT.equals(type)) {
+            useMedkit(player, target);
         }
+    }
+
+    @EventHandler
+    public void onAttackWithCuffs(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player cop)) return;
+        if (!(event.getEntity() instanceof Player target)) return;
+
+        ItemStack item = cop.getInventory().getItemInMainHand();
+        if (!plugin.getItemManager().isCustomItem(item, ItemManager.HANDBOEIEN)) return;
+
+        event.setCancelled(true);
+
+        if (plugin.getDownedPlayers().contains(cop.getUniqueId())) return;
+
+        toggleFreeze(cop, target);
+    }
+
+    private void useMegafoon(Player player) {
+        RPPlayer rp = plugin.getPlayerManager().getPlayer(player.getUniqueId());
+        if (rp == null || rp.getRole() != Role.GEMEENTE) {
+            MessageUtil.sendError(player, "Je bent geen gemeentelid!");
+            return;
+        }
+        plugin.getAnnounceMode().add(player.getUniqueId());
+        MessageUtil.send(player, ChatColor.GOLD + "📢 Typ je aankondiging in de chat. Typ " + ChatColor.YELLOW + "cancel " + ChatColor.GOLD + "om te annuleren.");
+        player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, 1.0f, 1.0f);
     }
 
     private void showBadge(Player player) {

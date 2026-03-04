@@ -5,5 +5,6 @@ public enum GUIAction {
     CHECK_PLAYER,
     FREEZE_PLAYER,
     EMS_HEAL,
-    EMS_REVIVE
+    EMS_REVIVE,
+    GEMEENTE_MANAGE_PLAYER
 }

@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
 
 public class CivitasGUI implements InventoryHolder {
 
@@ -22,25 +23,33 @@ public class CivitasGUI implements InventoryHolder {
     }
 
     private void populate() {
-        for (int i = 0; i < 27; i++) {
-            inventory.setItem(i, MessageUtil.createFiller());
-        }
-        inventory.setItem(10, MessageUtil.createItem(Material.SHIELD,
-                "&6🛡 Rollen beheren",
-                "&7Geef een speler een rol",
-                "&7Klik om te openen"));
-        inventory.setItem(12, MessageUtil.createItem(Material.FIREWORK_ROCKET,
-                "&e🎉 Event starten",
-                "&7Stuur een event aankondiging",
-                "&7Klik en typ in chat"));
-        inventory.setItem(14, MessageUtil.createItem(Material.BARRIER,
-                "&c🔒 Boetes resetten",
-                "&7Reset alle boetes van een speler",
-                "&7Klik om te openen"));
-        inventory.setItem(16, MessageUtil.createItem(Material.COMPARATOR,
-                "&7⚙ Config reload",
+        ItemStack border = MessageUtil.createItem(Material.YELLOW_STAINED_GLASS_PANE, "&e ");
+        for (int i = 0; i < 9; i++) inventory.setItem(i, border);
+        for (int i = 18; i < 27; i++) inventory.setItem(i, border);
+        inventory.setItem(9, border);
+        inventory.setItem(17, border);
+
+        inventory.setItem(11, MessageUtil.createItem(Material.SHIELD,
+                "&6&l🛡 Rollen beheren",
+                "&7Bekijk info van elke speler",
+                "&7Wijzig rollen via speler info",
+                "",
+                "&b▶ Klik om te openen"));
+
+        inventory.setItem(13, MessageUtil.createItem(Material.FIREWORK_ROCKET,
+                "&e&l🎉 Event aankondiging",
+                "&7Stuur een event bericht naar alle spelers",
+                "&7Klik en typ daarna in de chat",
+                "&cTyp 'cancel' om te annuleren",
+                "",
+                "&b▶ Klik om te beginnen"));
+
+        inventory.setItem(15, MessageUtil.createItem(Material.COMPARATOR,
+                "&7&l⚙ Config reload",
                 "&7Herlaad de plugin configuratie",
-                "&7Klik om te herladen"));
+                "&7Geen server herstart nodig",
+                "",
+                "&b▶ Klik om te herladen"));
     }
 
     public static void open(Player player) {
@@ -53,30 +62,27 @@ public class CivitasGUI implements InventoryHolder {
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (event.getCurrentItem() == null) return;
+        if (event.getCurrentItem().getType() == Material.YELLOW_STAINED_GLASS_PANE) return;
 
         CIVITASRP plugin = CIVITASRP.getInstance();
 
         switch (event.getSlot()) {
-            case 10 -> {
-                player.closeInventory();
-                PlayerSelectGUI.open(player, GUIAction.CHECK_PLAYER);
-            }
-            case 12 -> {
+            case 11 -> { player.closeInventory(); PlayerSelectGUI.open(player, GUIAction.CHECK_PLAYER); }
+            case 13 -> {
                 player.closeInventory();
                 plugin.getAnnounceMode().add(player.getUniqueId());
-                MessageUtil.send(player, ChatColor.YELLOW + "Typ je event aankondiging in de chat. Typ cancel om te annuleren.");
+                MessageUtil.send(player, ChatColor.GOLD + "🎉 Typ je event aankondiging in de chat.");
+                MessageUtil.send(player, ChatColor.GRAY + "Typ " + ChatColor.RED + "cancel " + ChatColor.GRAY + "om te annuleren.");
             }
-            case 16 -> {
+            case 15 -> {
                 player.closeInventory();
                 plugin.reloadConfig();
-                MessageUtil.send(player, ChatColor.GREEN + "Config herladen!");
+                MessageUtil.send(player, ChatColor.GREEN + "✅ Config herladen!");
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.0f);
             }
         }
     }
 
     @Override
-    public Inventory getInventory() {
-        return inventory;
-    }
+    public Inventory getInventory() { return inventory; }
 }

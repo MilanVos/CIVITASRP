@@ -17,13 +17,23 @@ public class PlayerMoveListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onMove(PlayerMoveEvent event) {
-        if (!plugin.getFrozenPlayers().contains(event.getPlayer().getUniqueId())) return;
+        var player = event.getPlayer();
+        var uuid = player.getUniqueId();
 
-        if (event.getFrom().getBlockX() != event.getTo().getBlockX()
+        boolean posChanged = event.getFrom().getBlockX() != event.getTo().getBlockX()
                 || event.getFrom().getBlockY() != event.getTo().getBlockY()
-                || event.getFrom().getBlockZ() != event.getTo().getBlockZ()) {
+                || event.getFrom().getBlockZ() != event.getTo().getBlockZ();
+
+        if (!posChanged) return;
+
+        if (plugin.getFrozenPlayers().contains(uuid)) {
             event.setTo(event.getFrom());
-            MessageUtil.sendActionBar(event.getPlayer(), "&c⛓ Je bent vastgezet door de politie!");
+            MessageUtil.sendActionBar(player, "&c⛓ Je bent vastgezet door de politie!");
+            return;
+        }
+
+        if (plugin.getDownedPlayers().contains(uuid)) {
+            event.setTo(event.getFrom());
         }
     }
 }

@@ -1,4 +1,48 @@
-name: CIVITAS RP
+name: CIVITASRP
 version: '1.0'
 main: nl.phoenixdev.cIVITASRP.CIVITASRP
 api-version: '1.21'
+
+commands:
+  help:
+    description: Hulp informatie
+    usage: /help
+  rol:
+    description: Kies je rol
+    usage: /rol
+  nood:
+    description: Stuur een noodmelding
+    usage: /nood <bericht>
+  status:
+    description: Bekijk je status
+    usage: /status
+  politie:
+    description: Politie menu
+    usage: /politie
+    permission: civitasrp.politie
+  ems:
+    description: EMS menu
+    usage: /ems
+    permission: civitasrp.ems
+  civitas:
+    description: Admin menu
+    usage: /civitas
+    permission: civitasrp.admin
+  gemeente:
+    description: Gemeente menu
+    usage: /gemeente
+    permission: civitasrp.gemeente
+
+permissions:
+  civitasrp.politie:
+    description: Toegang tot politie commando's
+    default: false
+  civitasrp.ems:
+    description: Toegang tot EMS commando's
+    default: false
+  civitasrp.admin:
+    description: Toegang tot admin commando's
+    default: op
+  civitasrp.gemeente:
+    description: Toegang tot gemeente commando's
+    default: false

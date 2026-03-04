@@ -228,6 +228,16 @@ public class DatabaseManager {
         }
     }
 
+    public void clearFines(UUID playerUuid) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "UPDATE fines SET paid = 1 WHERE player_uuid = ? AND paid = 0")) {
+            ps.setString(1, playerUuid.toString());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            plugin.getLogger().warning("Fout bij kwijtschelden boetes: " + e.getMessage());
+        }
+    }
+
     public void closeCall(int callId) {
         try (PreparedStatement ps = connection.prepareStatement(
                 "UPDATE calls SET active = 0 WHERE id = ?")) {

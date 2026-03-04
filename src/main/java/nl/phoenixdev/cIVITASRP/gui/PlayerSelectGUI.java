@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
@@ -19,57 +20,72 @@ public class PlayerSelectGUI implements InventoryHolder {
 
     private final Inventory inventory;
     private final GUIAction action;
-    private final Player opener;
     private final List<Player> players;
+    private final List<Integer> contentSlots = new ArrayList<>();
 
     private PlayerSelectGUI(Player opener, GUIAction action) {
-        this.opener = opener;
         this.action = action;
         this.players = new ArrayList<>(Bukkit.getOnlinePlayers().stream()
                 .filter(p -> !p.getUniqueId().equals(opener.getUniqueId()))
                 .toList());
 
-        int size = Math.max(9, (int) Math.ceil(players.size() / 9.0) * 9);
-        if (size > 54) size = 54;
-
-        this.inventory = Bukkit.createInventory(this, size,
-                ChatColor.DARK_AQUA + "" + ChatColor.BOLD + "Selecteer een speler");
+        int rows = players.isEmpty() ? 3 : Math.min(6, Math.max(3, (int) Math.ceil(players.size() / 7.0) + 2));
+        this.inventory = Bukkit.createInventory(this, rows * 9,
+                ChatColor.DARK_AQUA + "" + ChatColor.BOLD + "👤 Selecteer een speler");
         populate();
     }
 
     private void populate() {
-        for (int i = 0; i < inventory.getSize(); i++) {
-            inventory.setItem(i, MessageUtil.createFiller());
+        int size = inventory.getSize();
+        int rows = size / 9;
+
+        ItemStack border = MessageUtil.createItem(Material.CYAN_STAINED_GLASS_PANE, "&b ");
+
+        for (int i = 0; i < 9; i++) inventory.setItem(i, border);
+        for (int i = size - 9; i < size; i++) inventory.setItem(i, border);
+        for (int r = 1; r < rows - 1; r++) {
+            inventory.setItem(r * 9, border);
+            inventory.setItem(r * 9 + 8, border);
+        }
+
+        for (int r = 1; r < rows - 1; r++) {
+            for (int c = 1; c <= 7; c++) {
+                contentSlots.add(r * 9 + c);
+            }
         }
 
         CIVITASRP plugin = CIVITASRP.getInstance();
 
-        for (int i = 0; i < players.size() && i < inventory.getSize(); i++) {
+        if (players.isEmpty()) {
+            int center = size / 2;
+            inventory.setItem(center, MessageUtil.createItem(Material.BARRIER,
+                    "&cGeen spelers online",
+                    "&7Er zijn geen andere spelers online"));
+            return;
+        }
+
+        for (int i = 0; i < players.size() && i < contentSlots.size(); i++) {
             Player target = players.get(i);
             var rpPlayer = plugin.getPlayerManager().getPlayer(target.getUniqueId());
-            String role = rpPlayer != null ? rpPlayer.getRole().getDisplayName() : "Onbekend";
-            String status = rpPlayer != null ? rpPlayer.getStatus().getDisplayName() : "Onbekend";
+            String role = rpPlayer != null ? rpPlayer.getRole().getPrefix() + " " + rpPlayer.getRole().getDisplayName() : "Onbekend";
+            String status = rpPlayer != null ? rpPlayer.getStatus().getDisplay() + " " + rpPlayer.getStatus().getDisplayName() : "Onbekend";
+            boolean frozen = plugin.getFrozenPlayers().contains(target.getUniqueId());
 
-            org.bukkit.inventory.ItemStack skull = new org.bukkit.inventory.ItemStack(Material.PLAYER_HEAD);
+            ItemStack skull = new ItemStack(Material.PLAYER_HEAD);
             SkullMeta meta = (SkullMeta) skull.getItemMeta();
             if (meta != null) {
                 meta.setOwningPlayer(target);
-                meta.setDisplayName(ChatColor.YELLOW + target.getName());
-                meta.setLore(java.util.List.of(
+                meta.setDisplayName(ChatColor.YELLOW + "" + ChatColor.BOLD + target.getName());
+                meta.setLore(List.of(
                         ChatColor.GRAY + "Rol: " + ChatColor.WHITE + role,
                         ChatColor.GRAY + "Status: " + ChatColor.WHITE + status,
+                        frozen ? ChatColor.RED + "⛓ Vastgezet" : ChatColor.GREEN + "✅ Vrij",
                         "",
-                        ChatColor.GREEN + "Klik om te selecteren"
+                        ChatColor.GREEN + "▶ Klik om te selecteren"
                 ));
                 skull.setItemMeta(meta);
             }
-            inventory.setItem(i, skull);
-        }
-
-        if (players.isEmpty()) {
-            inventory.setItem(13, MessageUtil.createItem(Material.BARRIER,
-                    "&cGeen spelers online",
-                    "&7Er zijn geen andere spelers online"));
+            inventory.setItem(contentSlots.get(i), skull);
         }
     }
 
@@ -86,9 +102,10 @@ public class PlayerSelectGUI implements InventoryHolder {
         if (event.getCurrentItem().getType() != Material.PLAYER_HEAD) return;
 
         int slot = event.getSlot();
-        if (slot >= players.size()) return;
+        int index = contentSlots.indexOf(slot);
+        if (index < 0 || index >= players.size()) return;
 
-        Player target = players.get(slot);
+        Player target = players.get(index);
         if (!target.isOnline()) {
             MessageUtil.sendError(player, target.getName() + " is niet meer online.");
             return;
@@ -113,17 +130,46 @@ public class PlayerSelectGUI implements InventoryHolder {
                     target.playSound(target.getLocation(), Sound.BLOCK_CHAIN_PLACE, 1.0f, 1.0f);
                 }
             }
+            case GEMEENTE_MANAGE_PLAYER -> GemeentePlayerGUI.open(player, target);
             case EMS_HEAL -> {
+                boolean wasDownedHeal = plugin.getDownedPlayers().contains(target.getUniqueId());
+                if (wasDownedHeal) {
+                    var deathLoc = plugin.getDeathLocations().get(target.getUniqueId());
+                    if (deathLoc != null && player.getLocation().distance(deathLoc) > 5) {
+                        MessageUtil.sendError(player, "Je moet bij het lichaam zijn om te kunnen genezen! (" + (int) player.getLocation().distance(deathLoc) + " blokken weg)");
+                        return;
+                    }
+                }
+                plugin.getDownedPlayers().remove(target.getUniqueId());
+                plugin.getDeathLocations().remove(target.getUniqueId());
+                if (wasDownedHeal) {
+                    target.setGameMode(org.bukkit.GameMode.SURVIVAL);
+                }
                 target.setHealth(target.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue());
                 target.setFoodLevel(20);
                 target.setSaturation(20.0f);
                 target.getWorld().spawnParticle(org.bukkit.Particle.HEART, target.getLocation().add(0, 1, 0), 10, 0.5, 0.5, 0.5);
                 target.playSound(target.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.5f);
                 MessageUtil.send(player, ChatColor.GREEN + "Je hebt " + target.getName() + " genezen!");
-                MessageUtil.send(target, ChatColor.GREEN + "Je bent genezen door " + player.getName() + "!");
-                plugin.getPlayerManager().addReputation(player.getUniqueId(), 3);
+                MessageUtil.send(target, wasDownedHeal
+                        ? ChatColor.GREEN + "✅ Je bent gereanimeerd door EMS (" + player.getName() + ")! Je kunt weer spelen."
+                        : ChatColor.GREEN + "Je bent genezen door " + player.getName() + "!");
+                plugin.getPlayerManager().addReputation(player.getUniqueId(), wasDownedHeal ? 5 : 3);
             }
             case EMS_REVIVE -> {
+                boolean wasDownedRevive = plugin.getDownedPlayers().contains(target.getUniqueId());
+                if (wasDownedRevive) {
+                    var deathLoc = plugin.getDeathLocations().get(target.getUniqueId());
+                    if (deathLoc != null && player.getLocation().distance(deathLoc) > 5) {
+                        MessageUtil.sendError(player, "Je moet bij het lichaam zijn om te kunnen reanimeren! (" + (int) player.getLocation().distance(deathLoc) + " blokken weg)");
+                        return;
+                    }
+                }
+                plugin.getDownedPlayers().remove(target.getUniqueId());
+                plugin.getDeathLocations().remove(target.getUniqueId());
+                if (wasDownedRevive) {
+                    target.setGameMode(org.bukkit.GameMode.SURVIVAL);
+                }
                 target.setHealth(target.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue());
                 target.setFoodLevel(20);
                 target.setSaturation(20.0f);
@@ -135,7 +181,7 @@ public class PlayerSelectGUI implements InventoryHolder {
                         target.getLocation().add(0, 1, 0), 30, 0.5, 0.5, 0.5);
                 target.playSound(target.getLocation(), Sound.ITEM_TOTEM_USE, 1.0f, 1.0f);
                 MessageUtil.send(player, ChatColor.GREEN + "Je hebt " + target.getName() + " gereanimeerd!");
-                MessageUtil.send(target, ChatColor.GREEN + "Je bent gereanimeerd door " + player.getName() + "!");
+                MessageUtil.send(target, ChatColor.GREEN + "✅ Je bent gereanimeerd door EMS (" + player.getName() + ")! Je kunt weer spelen.");
                 plugin.getPlayerManager().addReputation(player.getUniqueId(), 5);
             }
         }
